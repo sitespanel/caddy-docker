@@ -44,4 +44,7 @@ LABEL org.opencontainers.image.title="caddy" \
 RUN apk upgrade --no-cache
 RUN apk add --no-cache acl brotli-libs gosu
 COPY --from=builder /usr/bin/caddy /usr/bin/caddy
+# No file capability on the binary: SitesPanel runs Caddy unprivileged on port 8080 with every capability dropped and no-new-privileges, and the
+# kernel refuses to run a binary whose file capability is outside the bounding set. Binding a low port as a non-root user needs it set again.
+RUN setcap -r /usr/bin/caddy 2>/dev/null || true; ! getcap /usr/bin/caddy | grep -q cap_
 COPY --from=builder /licenses /usr/share/licenses/caddy-image
