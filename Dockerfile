@@ -21,6 +21,18 @@ RUN CGO_ENABLED=1 \
     --with github.com/darkweak/storages/simplefs/caddy@v0.0.20 \
     --replace golang.org/x/net=golang.org/x/net@v0.62.0
 
+# The licence texts of Caddy and of every Go module built into the binary, read from the module cache by `go version -m`,
+# so the image carries the notices of what it packages (Apache-2.0 asks for them).
+RUN set -eu; mkdir -p /licenses; \
+    go version -m /usr/bin/caddy | awk '$1 == "dep" {print $2 "@" $3}' | sort -u | while read -r m; do \
+      dir=$(go mod download -json "$m" 2>/dev/null | sed -n 's/^[[:space:]]*"Dir": "\(.*\)",$/\1/p'); \
+      [ -n "$dir" ] || continue; \
+      for f in "$dir"/LICENSE* "$dir"/LICENCE* "$dir"/COPYING* "$dir"/NOTICE*; do \
+        [ -f "$f" ] || continue; mkdir -p "/licenses/${m%@*}"; cp "$f" "/licenses/${m%@*}/"; \
+      done; \
+    done; \
+    test -f /licenses/github.com/caddyserver/caddy/v2/LICENSE
+
 FROM caddy:2.11.9
 
 LABEL org.opencontainers.image.title="caddy" \
@@ -32,3 +44,4 @@ LABEL org.opencontainers.image.title="caddy" \
 RUN apk upgrade --no-cache
 RUN apk add --no-cache acl brotli-libs gosu
 COPY --from=builder /usr/bin/caddy /usr/bin/caddy
+COPY --from=builder /licenses /usr/share/licenses/caddy-image
