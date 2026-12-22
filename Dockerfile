@@ -19,7 +19,8 @@ RUN CGO_ENABLED=1 \
     --with github.com/darkweak/storages/go-redis/caddy@v0.0.20 \
     --with github.com/darkweak/storages/otter/caddy@v0.0.20 \
     --with github.com/darkweak/storages/simplefs/caddy@v0.0.20 \
-    --replace golang.org/x/net=golang.org/x/net@v0.62.0
+    --replace golang.org/x/net=golang.org/x/net@v0.64.0 \
+    --replace github.com/klauspost/compress=github.com/klauspost/compress@v1.20.2
 
 # The licence texts of Caddy and of every Go module built into the binary, read from the module cache by `go version -m`,
 # so the image carries the notices of what it packages (Apache-2.0 asks for them).
