@@ -19,7 +19,20 @@ RUN CGO_ENABLED=1 \
     --with github.com/darkweak/storages/go-redis/caddy@v0.0.20 \
     --with github.com/darkweak/storages/otter/caddy@v0.0.20 \
     --with github.com/darkweak/storages/simplefs/caddy@v0.0.20 \
-    --replace golang.org/x/net=golang.org/x/net@v0.62.0
+    --replace golang.org/x/net=golang.org/x/net@v0.64.0 \
+    --replace github.com/klauspost/compress=github.com/klauspost/compress@v1.20.2
+
+# The licence texts of Caddy and of every Go module built into the binary, read from the module cache by `go version -m`,
+# so the image carries the notices of what it packages (Apache-2.0 asks for them).
+RUN set -eu; mkdir -p /licenses; \
+    go version -m /usr/bin/caddy | awk '$1 == "dep" {print $2 "@" $3}' | sort -u | while read -r m; do \
+      dir=$(go mod download -json "$m" 2>/dev/null | sed -n 's/^[[:space:]]*"Dir": "\(.*\)",$/\1/p'); \
+      [ -n "$dir" ] || continue; \
+      for f in "$dir"/LICENSE* "$dir"/LICENCE* "$dir"/COPYING* "$dir"/NOTICE*; do \
+        [ -f "$f" ] || continue; mkdir -p "/licenses/${m%@*}"; cp "$f" "/licenses/${m%@*}/"; \
+      done; \
+    done; \
+    test -f /licenses/github.com/caddyserver/caddy/v2/LICENSE
 
 FROM caddy:2.11.9
 
@@ -32,3 +45,7 @@ LABEL org.opencontainers.image.title="caddy" \
 RUN apk upgrade --no-cache
 RUN apk add --no-cache acl brotli-libs gosu
 COPY --from=builder /usr/bin/caddy /usr/bin/caddy
+# No file capability on the binary: SitesPanel runs Caddy unprivileged on port 8080 with every capability dropped and no-new-privileges, and the
+# kernel refuses to run a binary whose file capability is outside the bounding set. Binding a low port as a non-root user needs it set again.
+RUN setcap -r /usr/bin/caddy 2>/dev/null || true; ! getcap /usr/bin/caddy | grep -q cap_
+COPY --from=builder /licenses /usr/share/licenses/caddy-image
