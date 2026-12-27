@@ -62,7 +62,7 @@ It is recommended to use a specific version tag in production environments for s
 
 This image extends the official Caddy image with the following plugins:
 
-*   **Web Application Firewall (Coraza)**: `github.com/corazawaf/coraza-caddy/v2` (v2.6.2)
+*   **Web Application Firewall (Coraza)**: `github.com/corazawaf/coraza-caddy/v2` (v2.7.1)
     *   OWASP Coraza is ModSecurity/SecLang compatible. The OWASP Core Rule Set is
         compiled into the binary — use `load_owasp_crs` and the `@`-prefixed include
         paths, with no rule files to download or mount.
