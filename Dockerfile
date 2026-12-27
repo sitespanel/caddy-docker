@@ -5,7 +5,7 @@ RUN apk add --no-cache build-base brotli-dev
 RUN CGO_ENABLED=1 \
     XCADDY_GO_BUILD_FLAGS="-ldflags='-w -s' -tags=nobadger,nomysql,nopgx" \
     xcaddy build \
-    --with github.com/corazawaf/coraza-caddy/v2@v2.6.2 \
+    --with github.com/corazawaf/coraza-caddy/v2@v2.7.1 \
     --with pkg.jsn.cam/caddy-defender@v0.10.1 \
     --with github.com/mholt/caddy-ratelimit@v0.1.0 \
     --with github.com/dunglas/caddy-cbrotli@v1.0.1 \
@@ -20,6 +20,7 @@ RUN CGO_ENABLED=1 \
     --with github.com/darkweak/storages/otter/caddy@v0.0.20 \
     --with github.com/darkweak/storages/simplefs/caddy@v0.0.20 \
     --replace golang.org/x/net=golang.org/x/net@v0.64.0 \
+    --replace github.com/corazawaf/coraza/v3=github.com/corazawaf/coraza/v3@v3.9.0 \
     --replace github.com/klauspost/compress=github.com/klauspost/compress@v1.20.2
 
 # The licence texts of Caddy and of every Go module built into the binary, read from the module cache by `go version -m`,
